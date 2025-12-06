@@ -1,0 +1,5 @@
+[
+  "test_comments.py::test_add_comment",
+  "test_comments.py::test_delete_comment",
+  "test_comments.py::test_edit_comment"
+]
