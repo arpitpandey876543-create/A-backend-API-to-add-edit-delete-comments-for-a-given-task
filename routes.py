@@ -1,40 +1,26 @@
 from flask import Blueprint, request, jsonify
-from models import db, Comment, Task
+from models import db, Comment
 
+# ✅ Blueprint (NO app import here)
 routes = Blueprint("routes", __name__)
 
-# Add comment
-@routes.route("/tasks/<int:id>/comments", methods=["POST"])
-def add_comment(id):
-    text = request.json.get("text")
-    comment = Comment(text=text, task_id=id)
+@routes.route("/", methods=["GET"])
+def home():
+    return "Flask app is running!"
+
+@routes.route("/comments", methods=["POST"])
+def add_comment():
+    data = request.get_json()
+    comment = Comment(content=data["content"])
     db.session.add(comment)
     db.session.commit()
-    return jsonify({"message": "Comment added"})
+    return jsonify({"id": comment.id, "content": comment.content}), 201
+
+@routes.route("/comments", methods=["GET"])
+def get_comments():
+    comments = Comment.query.all()
+    return jsonify([
+        {"id": c.id, "content": c.content} for c in comments
+    ])
 
 
-# Edit comment
-@routes.route("/comments/<int:id>", methods=["PUT"])
-def update_comment(id):
-    text = request.json.get("text")
-    comment = Comment.query.get(id)
-    comment.text = text
-    db.session.commit()
-    return jsonify({"message": "Comment updated"})
-
-
-# Delete comment
-@routes.route("/comments/<int:id>", methods=["DELETE"])
-def delete_comment(id):
-    comment = Comment.query.get(id)
-    db.session.delete(comment)
-    db.session.commit()
-    return jsonify({"message": "Comment deleted"})
-
-
-# Get comments for task
-@routes.route("/tasks/<int:id>/comments", methods=["GET"])
-def get_comments(id):
-    data = Comment.query.filter_by(task_id=id).all()
-    result = [{"id": c.id, "text": c.text} for c in data]
-    return jsonify(result)
